@@ -19,8 +19,6 @@
     "dist/src",
     "dist/registry",
     "README.md",
-    "AGENTS.md",
-    "CONTRIBUTING.md",
     "docs",
     "examples"
   ],

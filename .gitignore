@@ -6,3 +6,7 @@ outputs/
 *.tgz
 /agents.json
 .maitred/
+/agent-registry.json
+.env
+.env.*
+.DS_Store

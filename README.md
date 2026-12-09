@@ -64,10 +64,4 @@ See the reference for verification limits.
 ## Contribute
 
 The registry has 30 entries, each with a vendor source. To add one, read
-[CONTRIBUTING.md](CONTRIBUTING.md). To work on the code, read [AGENTS.md](AGENTS.md).
-
-```sh
-npm run check
-npm test
-npm run build
-```
+[CONTRIBUTING.md](https://github.com/georgelewi5/maitred/blob/main/CONTRIBUTING.md).
