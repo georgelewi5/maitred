@@ -1,0 +1,44 @@
+{
+  "name": "maitred",
+  "version": "0.1.0",
+  "description": "The maître d' decides who gets a table.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "maitred": "./dist/src/cli/index.js"
+  },
+  "exports": {
+    ".": "./dist/src/bouncer.js",
+    "./registry": "./dist/src/registry.js",
+    "./adapters/*": "./dist/src/adapters/*.js",
+    "./node": "./dist/src/node.js"
+  },
+  "files": [
+    "dist/src",
+    "dist/registry",
+    "README.md",
+    "CONTRIBUTING.md",
+    "docs"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "check": "tsc --noEmit",
+    "prepack": "npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/georgelewi5/maitred.git"
+  },
+  "private": true
+}

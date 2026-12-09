@@ -1,0 +1,461 @@
+[
+  {
+    "id": "openai-gptbot",
+    "operator": "OpenAI",
+    "name": "GPTBot",
+    "category": "training",
+    "ua": "GPTBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://openai.com/gptbot.json",
+      "rdns": null
+    },
+    "robotsToken": "GPTBot",
+    "acts": false,
+    "source": "https://developers.openai.com/api/docs/bots"
+  },
+  {
+    "id": "openai-searchbot",
+    "operator": "OpenAI",
+    "name": "OAI-SearchBot",
+    "category": "search",
+    "ua": "OAI-SearchBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://openai.com/searchbot.json",
+      "rdns": null
+    },
+    "robotsToken": "OAI-SearchBot",
+    "acts": false,
+    "source": "https://developers.openai.com/api/docs/bots"
+  },
+  {
+    "id": "openai-chatgpt-user",
+    "operator": "OpenAI",
+    "name": "ChatGPT-User",
+    "category": "user-fetch",
+    "ua": "ChatGPT-User",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://openai.com/chatgpt-user.json",
+      "rdns": null
+    },
+    "robotsToken": "ChatGPT-User",
+    "acts": false,
+    "source": "https://developers.openai.com/api/docs/bots"
+  },
+  {
+    "id": "openai-chatgpt-agent",
+    "operator": "OpenAI",
+    "name": "ChatGPT agent (cloud browser)",
+    "category": "browser-agent",
+    "ua": null,
+    "verify": {
+      "signatureAgent": "https://chatgpt.com",
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": true,
+    "source": "https://developers.openai.com/commerce/agent-access",
+    "notes": "Uses a normal browser user agent. Only signed traffic establishes this identity."
+  },
+  {
+    "id": "anthropic-claudebot",
+    "operator": "Anthropic",
+    "name": "ClaudeBot",
+    "category": "training",
+    "ua": "ClaudeBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://claude.com/crawling/bots.json",
+      "rdns": null
+    },
+    "robotsToken": "ClaudeBot",
+    "acts": false,
+    "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+  },
+  {
+    "id": "anthropic-claude-searchbot",
+    "operator": "Anthropic",
+    "name": "Claude-SearchBot",
+    "category": "search",
+    "ua": "Claude-SearchBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://claude.com/crawling/bots.json",
+      "rdns": null
+    },
+    "robotsToken": "Claude-SearchBot",
+    "acts": false,
+    "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+  },
+  {
+    "id": "anthropic-claude-user",
+    "operator": "Anthropic",
+    "name": "Claude-User",
+    "category": "user-fetch",
+    "ua": "Claude-User",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://claude.com/crawling/bots.json",
+      "rdns": null
+    },
+    "robotsToken": "Claude-User",
+    "acts": false,
+    "source": "https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler"
+  },
+  {
+    "id": "google-googlebot",
+    "operator": "Google",
+    "name": "Googlebot",
+    "category": "search",
+    "ua": "Googlebot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+      "rdns": "googlebot.com"
+    },
+    "robotsToken": "Googlebot",
+    "acts": false,
+    "source": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers"
+  },
+  {
+    "id": "google-googleother",
+    "operator": "Google",
+    "name": "GoogleOther",
+    "category": "crawler",
+    "ua": "GoogleOther",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+      "rdns": "googlebot.com"
+    },
+    "robotsToken": "GoogleOther",
+    "acts": false,
+    "source": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers"
+  },
+  {
+    "id": "google-cloudvertexbot",
+    "operator": "Google",
+    "name": "Google-CloudVertexBot",
+    "category": "crawler",
+    "ua": "Google-CloudVertexBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://developers.google.com/static/crawling/ipranges/common-crawlers.json",
+      "rdns": "googlebot.com"
+    },
+    "robotsToken": "Google-CloudVertexBot",
+    "acts": false,
+    "source": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers"
+  },
+  {
+    "id": "google-extended",
+    "operator": "Google",
+    "name": "Google-Extended",
+    "category": "training",
+    "ua": null,
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": "Google-Extended",
+    "acts": false,
+    "source": "https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers",
+    "notes": "A robots.txt control for reuse of content, not a separate HTTP user agent."
+  },
+  {
+    "id": "google-agent",
+    "operator": "Google",
+    "name": "Google-Agent",
+    "category": "browser-agent",
+    "ua": "Google-Agent",
+    "verify": {
+      "signatureAgent": "https://agent.bot.goog",
+      "ipRanges": "https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json",
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": true,
+    "source": "https://developers.google.com/crawling/docs/crawlers-fetchers/allow-google-agent",
+    "notes": "Google signs only participating requests. Unsigned requests can still be network-verified."
+  },
+  {
+    "id": "perplexity-bot",
+    "operator": "Perplexity",
+    "name": "PerplexityBot",
+    "category": "search",
+    "ua": "PerplexityBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://www.perplexity.ai/perplexitybot.json",
+      "rdns": null
+    },
+    "robotsToken": "PerplexityBot",
+    "acts": false,
+    "source": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+  },
+  {
+    "id": "perplexity-user",
+    "operator": "Perplexity",
+    "name": "Perplexity-User",
+    "category": "user-fetch",
+    "ua": "Perplexity-User",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://www.perplexity.ai/perplexity-user.json",
+      "rdns": null
+    },
+    "robotsToken": "Perplexity-User",
+    "acts": false,
+    "source": "https://docs.perplexity.ai/docs/resources/perplexity-crawlers"
+  },
+  {
+    "id": "perplexity-comet",
+    "operator": "Perplexity",
+    "name": "Comet",
+    "category": "browser-agent",
+    "ua": null,
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": true,
+    "source": "https://www.perplexity.ai/comet",
+    "notes": "Runs in a person's browser. The vendor does not document a reliable distinguishing UA token."
+  },
+  {
+    "id": "meta-externalagent",
+    "operator": "Meta",
+    "name": "Meta-ExternalAgent",
+    "category": "training",
+    "ua": "meta-externalagent",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": "meta-externalagent",
+    "acts": false,
+    "source": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+  },
+  {
+    "id": "meta-externalfetcher",
+    "operator": "Meta",
+    "name": "Meta-ExternalFetcher",
+    "category": "user-fetch",
+    "ua": "meta-externalfetcher",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": "meta-externalfetcher",
+    "acts": false,
+    "source": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+  },
+  {
+    "id": "meta-webindexer",
+    "operator": "Meta",
+    "name": "Meta-WebIndexer",
+    "category": "search",
+    "ua": "meta-webindexer",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": "meta-webindexer",
+    "acts": false,
+    "source": "https://developers.facebook.com/documentation/sharing/webmasters/web-crawlers"
+  },
+  {
+    "id": "apple-applebot",
+    "operator": "Apple",
+    "name": "Applebot",
+    "category": "search",
+    "ua": "Applebot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://search.developer.apple.com/applebot.json",
+      "rdns": "applebot.apple.com"
+    },
+    "robotsToken": "Applebot",
+    "acts": false,
+    "source": "https://support.apple.com/en-us/119829"
+  },
+  {
+    "id": "applebot-extended",
+    "operator": "Apple",
+    "name": "Applebot-Extended",
+    "category": "training",
+    "ua": null,
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": "Applebot-Extended",
+    "acts": false,
+    "source": "https://support.apple.com/en-us/119829",
+    "notes": "A robots.txt control for model training, not a separate HTTP user agent."
+  },
+  {
+    "id": "amazon-amazonbot",
+    "operator": "Amazon",
+    "name": "Amazonbot",
+    "category": "training",
+    "ua": "Amazonbot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://developer.amazon.com/amazonbot/ip-addresses/",
+      "rdns": null
+    },
+    "robotsToken": "Amazonbot",
+    "acts": false,
+    "source": "https://developer.amazon.com/docs/amazonbot/amazonbot"
+  },
+  {
+    "id": "amazon-amzn-user",
+    "operator": "Amazon",
+    "name": "Amzn-User",
+    "category": "user-fetch",
+    "ua": "Amzn-User",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://developer.amazon.com/amazonbot/live-ip-addresses/",
+      "rdns": null
+    },
+    "robotsToken": "Amzn-User",
+    "acts": false,
+    "source": "https://developer.amazon.com/docs/amazonbot/amazonbot"
+  },
+  {
+    "id": "amazon-agentcore-browser",
+    "operator": "Amazon",
+    "name": "Bedrock AgentCore Browser",
+    "category": "browser-agent",
+    "ua": null,
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": true,
+    "source": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/browser-web-bot-auth.html",
+    "notes": "Supports Web Bot Auth, but the cited docs do not publish a stable signing origin. Configure the observed directory after checking it with AWS."
+  },
+  {
+    "id": "microsoft-bingbot",
+    "operator": "Microsoft",
+    "name": "Bingbot",
+    "category": "search",
+    "ua": "bingbot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://www.bing.com/toolbox/bingbot.json",
+      "rdns": "search.msn.com"
+    },
+    "robotsToken": "bingbot",
+    "acts": false,
+    "source": "https://www.bing.com/webmasters/help/how-to-verify-bingbot-3905dc26"
+  },
+  {
+    "id": "mistral-user",
+    "operator": "Mistral",
+    "name": "MistralAI-User",
+    "category": "user-fetch",
+    "ua": "MistralAI-User",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://mistral.ai/mistralai-user-ips.json",
+      "rdns": null
+    },
+    "robotsToken": "MistralAI-User",
+    "acts": false,
+    "source": "https://docs.mistral.ai/robots"
+  },
+  {
+    "id": "duckduckgo-duckassistbot",
+    "operator": "DuckDuckGo",
+    "name": "DuckAssistBot",
+    "category": "search",
+    "ua": "DuckAssistBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://duckduckgo.com/duckassistbot.json",
+      "rdns": null
+    },
+    "robotsToken": "DuckAssistBot",
+    "acts": false,
+    "source": "https://duckduckgo.com/duckduckgo-help-pages/results/duckassistbot",
+    "notes": "The public bot documentation lists IPs but does not publish a signing origin."
+  },
+  {
+    "id": "commoncrawl-ccbot",
+    "operator": "Common Crawl",
+    "name": "CCBot",
+    "category": "training",
+    "ua": "CCBot",
+    "verify": {
+      "signatureAgent": null,
+      "ipRanges": "https://index.commoncrawl.org/ccbot.json",
+      "rdns": "crawl.commoncrawl.org"
+    },
+    "robotsToken": "CCBot",
+    "acts": false,
+    "source": "https://commoncrawl.org/ccbot"
+  },
+  {
+    "id": "browserbase",
+    "operator": "Browserbase",
+    "name": "Browserbase",
+    "category": "browser-agent",
+    "ua": null,
+    "verify": {
+      "signatureAgent": "https://www.browserbase.com",
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": true,
+    "source": "https://docs.browserbase.com/platform/identity/web-bot-auth"
+  },
+  {
+    "id": "manus",
+    "operator": "Manus",
+    "name": "Manus",
+    "category": "browser-agent",
+    "ua": null,
+    "verify": {
+      "signatureAgent": "https://api.manus.im",
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": true,
+    "source": "https://api.manus.im/.well-known/http-message-signatures-directory",
+    "notes": "The source is the vendor's published key directory. No separate user-agent token is documented."
+  },
+  {
+    "id": "shopify-crawler",
+    "operator": "Shopify",
+    "name": "Shopify-issued crawler signatures",
+    "category": "crawler",
+    "ua": null,
+    "verify": {
+      "signatureAgent": "https://shopify.com",
+      "ipRanges": null,
+      "rdns": null
+    },
+    "robotsToken": null,
+    "acts": false,
+    "source": "https://help.shopify.com/en/manual/promoting-marketing/seo/crawling-your-store",
+    "notes": "Merchant-created access signatures apply to the selected shop domain. They do not identify a global Shopify crawler or grant access to other shops."
+  }
+]
