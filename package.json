@@ -44,6 +44,5 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/georgelewi5/maitred.git"
-  },
-  "private": true
+  }
 }

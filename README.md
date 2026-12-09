@@ -8,18 +8,8 @@ Your rules live in `agents.json`.
 
 ## Try it
 
-
 ```sh
-git clone https://github.com/georgelewi5/maitred.git
-cd maitred
-npm ci
-npm pack
-```
-
-In your website's directory:
-
-```sh
-npm install /path/to/maitred/maitred-0.1.0.tgz
+npm install maitred
 npx maitred init
 ```
 
