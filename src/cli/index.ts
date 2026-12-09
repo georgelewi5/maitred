@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { initialise } from "./init.js";
 import { runCommand } from "./commands.js";
@@ -21,9 +20,9 @@ const HELP = [
   "Run commands from your website's project directory.",
 ].join("\n");
 
-export async function main(arguments_ = process.argv.slice(2)) {
+async function main(commandArguments = process.argv.slice(2)) {
   const { positionals, values } = parseArgs({
-    args: arguments_, allowPositionals: true,
+    args: commandArguments, allowPositionals: true,
     options: {
       help: { type: "boolean", short: "h" },
       category: { type: "string" }, operator: { type: "string" },
@@ -43,9 +42,7 @@ export async function main(arguments_ = process.argv.slice(2)) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main().catch((error: Error) => {
-    console.error(error.message);
-    process.exitCode = 1;
-  });
-}
+main().catch((error: Error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});
