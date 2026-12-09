@@ -61,7 +61,13 @@ export class PublishedFiles {
       bytes.set(chunk, offset);
       offset += chunk.length;
     }
-    const body: unknown = JSON.parse(new TextDecoder().decode(bytes));
+    const text = new TextDecoder().decode(bytes);
+    // Amazon embeds its published range JSON in an HTML pre block.
+    const json = response.headers.get("content-type")?.includes("text/html")
+      ? /<pre\b[^>]*>([\s\S]*?)<\/pre>/i.exec(text)?.[1]
+      : text;
+    if (json === undefined) throw new Error(`no published JSON found at "${address}"`);
+    const body: unknown = JSON.parse(json);
     const control = response.headers.get("cache-control") ?? "";
     const age = Number(response.headers.get("age") ?? 0);
     const maxAge = Number(/(?:^|,)\s*max-age=(\d+)/i.exec(control)?.[1] ?? 3600);
