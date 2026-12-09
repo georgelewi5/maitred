@@ -4,7 +4,7 @@
   "description": "The maître d' decides who gets a table.",
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "bin": {
     "maitred": "./dist/src/cli/index.js"
@@ -19,8 +19,10 @@
     "dist/src",
     "dist/registry",
     "README.md",
+    "AGENTS.md",
     "CONTRIBUTING.md",
-    "docs"
+    "docs",
+    "examples"
   ],
   "scripts": {
     "build": "tsc",

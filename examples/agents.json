@@ -1,0 +1,27 @@
+{
+  "categories": {
+    "training": { "action": "deny" },
+    "search": { "action": "allow", "rate": "300/min" },
+    "user-fetch": { "action": "allow", "rate": "120/min" },
+    "browser-agent": {
+      "action": "allow",
+      "minTrust": "signed",
+      "methods": ["GET", "POST"]
+    },
+    "crawler": { "action": "limit", "rate": "60/min" }
+  },
+  "agents": {
+    "perplexity-comet": { "action": "limit", "rate": "20/min" }
+  },
+  "unknown": { "action": "allow" },
+  "claimedButUnverified": "limit",
+  "paths": {
+    "block": ["/admin/*"],
+    "agentsOnlyRead": ["/checkout/*"]
+  },
+  "reputation": {
+    "throttleBelow": 40,
+    "denyBelow": 15,
+    "halfLifeHours": 24
+  }
+}
