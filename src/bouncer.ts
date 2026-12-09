@@ -30,7 +30,7 @@ export function createBouncer(
     const agent = await identify(request, clientIp);
     const rule = resolvePolicy(policy, request, agent);
     // Copied user agents must not spend a verified agent's quota or damage its reputation.
-    const identity = `${agent.id ?? `unknown:${clientIp ?? "shared"}`}:${agent.trustLevel}`;
+    const identity = `${agent.id ?? clientIp ?? "unknown"}:${agent.trustLevel}`;
     const remember = (event: ReputationEvent) => {
       if (!agent.id) return undefined;
       const reputation = updateReputation(
@@ -46,7 +46,7 @@ export function createBouncer(
     }
 
     if (reputation && reputation.score < policy.reputation.denyBelow) {
-      return { action: "deny", agent, reason: "This agent has lost access because of its behaviour." };
+      return { action: "deny", agent, reason: "This bot is blocked because of its behaviour." };
     }
 
     const throttled = reputation !== undefined && reputation.score < policy.reputation.throttleBelow;
@@ -74,7 +74,7 @@ export function createBouncer(
         window.limited = true;
         return {
           action: "limit", agent, retryAfter: Math.max(1, Math.ceil((window.resetAt - now) / 1000)),
-          reason: "This agent has reached its request limit. Please wait before trying again.",
+          reason: "This bot has reached its request limit.",
         };
       }
 

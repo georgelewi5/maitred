@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import * as prompts from "@clack/prompts";
 import { createBouncer } from "../bouncer.js";
-import { parsePolicy, parseRate, resolvePolicy, type Policy, type Rule } from "../policy.js";
+import { parsePolicy, parseRate, resolvePolicy, type Policy } from "../policy.js";
 import { CATEGORIES, capability, parseRegistry, registry, type RegistryAgent } from "../registry.js";
 import { ipRanges } from "../network.js";
 import { PublishedFiles } from "../published-files.js";
@@ -23,8 +23,9 @@ export async function runCommand(
 ) {
   const agents = await loadRegistry(directory);
   const policy = await loadPolicy(directory);
-  const allowedOptions = command === "list" ? ["category", "operator"]
-    : command === "check" ? ["as", "signed-key"] : [];
+  let allowedOptions: string[] = [];
+  if (command === "list") allowedOptions = ["category", "operator"];
+  if (command === "check") allowedOptions = ["as", "signed-key"];
   for (const option of Object.keys(options)) {
     if (!allowedOptions.includes(option)) throw new Error(`"${command}" does not accept --${option}`);
   }
@@ -43,12 +44,13 @@ export async function runCommand(
       if (!category && !agent) throw new Error(`unknown agent or category "${target}"`);
       if (command === "limit" && !agent) throw new Error("limit requires an agent id");
       if (rate) parseRate(rate);
-      const rules = category ? policy.categories : policy.agents;
-      const previous = agent ? policy.agents[target] ?? policy.categories[agent.category]
-        : policy.categories[category!];
-      (rules as Record<string, Rule>)[target] = {
-        ...previous, action: command, ...(rate ? { rate } : {}),
-      };
+      if (agent) {
+        const previous = policy.agents[target] ?? policy.categories[agent.category];
+        policy.agents[target] = { ...previous, action: command };
+        if (rate) policy.agents[target].rate = rate;
+      } else if (category) {
+        policy.categories[category] = { ...policy.categories[category], action: command };
+      }
       await savePolicy(directory, policy);
       console.log(`Saved the ${command} rule for ${target}.`);
       return;
@@ -102,7 +104,7 @@ export async function readJson(path: string): Promise<unknown> {
 }
 
 function list(agents: RegistryAgent[], policy: Policy, options: CommandOptions) {
-  if (options.category && !CATEGORIES.includes(options.category as typeof CATEGORIES[number])) {
+  if (options.category && !CATEGORIES.some((category) => category === options.category)) {
     throw new Error(`unknown category "${options.category}"`);
   }
 
@@ -209,14 +211,11 @@ async function simulate(
     request.headers.set("signature-input", `sim=${parameters}`);
     request.headers.set("signature", `sim=:${btoa(String.fromCharCode(...signature))}:`);
     read = async () => Response.json({ keys: [publicKey] });
-    console.log([
-      "This local signature proves possession of your test key.",
-      "It does not authenticate the vendor.",
-    ].join(" "));
+    console.log("The test key does not authenticate the vendor.");
   }
   const bouncer = createBouncer(policy, { registry: [simulated], fetch: read });
   const decision = await bouncer.check(request);
-  console.log("This checks your local policy. No request was sent to the URL.");
+  console.log("Local simulation. No request was sent.");
   console.log(JSON.stringify(decision, null, 2));
   return decision;
 }
@@ -238,7 +237,7 @@ async function doctor(address: string | undefined, agents: RegistryAgent[], poli
     throw new Error("the site is serving a different policy; deploy the current agents.json");
   }
 
-  console.log("Your policy is valid, and the site's policy endpoint matches it.");
+  console.log("The site's policy matches agents.json.");
   const googlebot = agents.find((agent) => agent.id === "google-googlebot");
   if (googlebot && resolvePolicy(policy, new Request(httpUrl(address)), {
     id: googlebot.id, name: googlebot.name, category: googlebot.category, trustLevel: "network",

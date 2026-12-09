@@ -6,11 +6,11 @@ import { CATEGORIES, capability, type Category } from "../registry.js";
 import { loadRegistry, readJson, savePolicy, saveRegistry } from "./commands.js";
 
 const QUESTIONS: Record<Category, string> = {
-  training: "AI training crawlers use your content to train models.",
-  search: "AI search helps assistants cite and link to your pages.",
-  "user-fetch": "User-triggered fetches visit because a person asked about your page.",
-  "browser-agent": "Browser agents can fill forms, book things and take actions.",
-  crawler: "Other crawlers collect pages for indexing, research or product features.",
+  training: "Training bots learn from your pages.",
+  search: "Search bots index your pages.",
+  "user-fetch": "Fetch bots visit when someone asks about your page.",
+  "browser-agent": "Browser agents can fill forms and take actions.",
+  crawler: "Other crawlers collect your pages.",
 };
 const RATES: Partial<Record<Category, string>> = {
   search: "300/min", "user-fetch": "120/min", crawler: "60/min",
@@ -43,9 +43,9 @@ export async function initialise(directory = process.cwd()) {
   const policy = parsePolicy({});
   for (const category of CATEGORIES) {
     const examples = registry.filter((agent) => agent.category === category)
-      .slice(0, 3).map((agent) => agent.name).join(", ");
+      .slice(0, 2).map((agent) => agent.name).join(", ");
     const allow = await answer(prompts.confirm({
-      message: `${QUESTIONS[category]} Examples: ${examples || "ChatGPT agent, Browserbase"}. Allow them?`,
+      message: `${QUESTIONS[category]} Allow ${examples || "these bots"}?`,
       initialValue: category !== "training",
     }));
     const rule: Rule = { action: allow ? "allow" : "deny" };
@@ -53,7 +53,7 @@ export async function initialise(directory = process.cwd()) {
     if (allow && RATES[category]) rule.rate = RATES[category];
     if (allow && category === "browser-agent") {
       const signed = await answer(prompts.confirm({
-        message: "Require browser agents to prove their identity with a signature?", initialValue: true,
+        message: "Limit browser agents without a signature?", initialValue: true,
       }));
       rule.minTrust = signed ? "signed" : "claimed";
       rule.methods = ["GET", "POST"];
@@ -75,16 +75,16 @@ export async function initialise(directory = process.cwd()) {
       options: groups, required: false,
     }));
     for (const id of chosen) {
+      const agent = registry.find((agent) => agent.id === id)!;
       const action = await answer(prompts.select({
-        message: `What should ${registry.find((agent) => agent.id === id)!.name} be allowed to do?`,
+        message: `Choose a rule for ${agent.name}.`,
         options: [{ value: "allow" as const, label: "Allow" },
           { value: "deny" as const, label: "Deny" }, { value: "limit" as const, label: "Limit" }],
       }));
-      const agent = registry.find((agent) => agent.id === id)!;
       const rule: Rule = { ...policy.categories[agent.category], action };
       if (action === "limit") {
         rule.rate = await answer(prompts.text({
-          message: `What rate should apply? For example, "20/min".`,
+          message: "How many requests? Use a rate such as 20/min.",
           defaultValue: "20/min", placeholder: "20/min",
           validate(value = "") {
             try { parseRate(value); } catch (error) { return (error as Error).message; }
@@ -100,7 +100,7 @@ export async function initialise(directory = process.cwd()) {
   await savePolicy(directory, policy, existing !== undefined);
   prompts.note(createBouncer(policy, { registry }).robotsTxt(), "Merge this block into robots.txt.");
   prompts.note(adapterSnippet(framework), `Connect ${frameworkName(framework)}.`);
-  prompts.outro("Saved agents.json and agent-registry.json. Review and commit both files.");
+  prompts.outro("Saved agents.json and agent-registry.json.");
   return policy;
 }
 

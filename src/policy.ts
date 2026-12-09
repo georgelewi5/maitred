@@ -23,45 +23,47 @@ export function parsePolicy(value: unknown): Policy {
   fields(policy, [
     "categories", "agents", "unknown", "claimedButUnverified", "paths", "reputation",
   ], "policy");
-  const categories = object(policy.categories, "categories", {});
-  const agents = object(policy.agents, "agents", {});
-  for (const [category, rule] of Object.entries(categories)) {
-    if (!CATEGORIES.includes(category as Category)) throw new Error(`unknown category "${category}"`);
-    validateRule(rule, `categories.${category}`);
+  const categories: Policy["categories"] = {};
+  const agents: Policy["agents"] = {};
+  for (const [name, rule] of Object.entries(object(policy.categories, "categories", {}))) {
+    const category = CATEGORIES.find((category) => category === name);
+    if (!category) throw new Error(`unknown category "${name}"`);
+
+    validateRule(rule, `categories.${name}`);
+    categories[category] = rule;
   }
-  for (const [id, rule] of Object.entries(agents)) validateRule(rule, `agents.${id}`);
+  for (const [id, rule] of Object.entries(object(policy.agents, "agents", {}))) {
+    validateRule(rule, `agents.${id}`);
+    agents[id] = rule;
+  }
   const unknown = policy.unknown === undefined ? { action: "allow" } : policy.unknown;
   validateRule(unknown, "unknown");
   const unverified = policy.claimedButUnverified === undefined ? "limit" : policy.claimedButUnverified;
-  if (!["allow", "limit", "deny"].includes(String(unverified))) {
+  if (unverified !== "allow" && unverified !== "limit" && unverified !== "deny") {
     throw new Error(`claimedButUnverified must be "allow", "limit" or "deny"`);
   }
 
   const paths = object(policy.paths, "paths", {});
   fields(paths, ["block", "agentsOnlyRead"], "paths");
-  for (const name of ["block", "agentsOnlyRead"]) {
-    const patterns = paths[name] === undefined ? [] : paths[name];
-    if (!Array.isArray(patterns) || patterns.some((path) => typeof path !== "string"
-      || !path.startsWith("/") || /[?#\\]/.test(path))) {
-      throw new Error(`paths.${name} must contain absolute path patterns without queries or fragments`);
-    }
-  }
-  const reputation = {
-    throttleBelow: 40, denyBelow: 15, halfLifeHours: 24,
-    ...object(policy.reputation, "reputation", {}),
-  };
+  const block = paths.block === undefined ? [] : paths.block;
+  const agentsOnlyRead = paths.agentsOnlyRead === undefined ? [] : paths.agentsOnlyRead;
+  validatePaths(block, "paths.block");
+  validatePaths(agentsOnlyRead, "paths.agentsOnlyRead");
+  const reputation = object(policy.reputation, "reputation", {});
   fields(reputation, ["throttleBelow", "denyBelow", "halfLifeHours"], "reputation");
-  if (Object.values(reputation).some((number) => typeof number !== "number" || !Number.isFinite(number))
-    || reputation.denyBelow < 0 || reputation.throttleBelow > 100
-    || reputation.denyBelow >= reputation.throttleBelow || reputation.halfLifeHours <= 0) {
+  const { throttleBelow = 40, denyBelow = 15, halfLifeHours = 24 } = reputation;
+  if (typeof throttleBelow !== "number" || !Number.isFinite(throttleBelow)
+    || typeof denyBelow !== "number" || !Number.isFinite(denyBelow)
+    || typeof halfLifeHours !== "number" || !Number.isFinite(halfLifeHours)
+    || denyBelow < 0 || throttleBelow > 100 || denyBelow >= throttleBelow || halfLifeHours <= 0) {
     throw new Error("reputation requires 0 <= denyBelow < throttleBelow <= 100 and halfLifeHours > 0");
   }
 
   return {
     categories, agents, unknown, claimedButUnverified: unverified,
-    paths: { block: paths.block ?? [], agentsOnlyRead: paths.agentsOnlyRead ?? [] },
-    reputation,
-  } as Policy;
+    paths: { block, agentsOnlyRead },
+    reputation: { throttleBelow, denyBelow, halfLifeHours },
+  };
 }
 
 export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo) {
@@ -77,7 +79,7 @@ export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo
   if (policy.paths.block.some((pattern) => matchesPath(pathname, pattern))) {
     return {
       action: "deny" as const, violation: "blocked" as const,
-      reason: "This path is blocked by your agent policy.",
+      reason: "Your policy blocks this path.",
     };
   }
 
@@ -93,17 +95,17 @@ export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo
   const rule = override ?? (agent.category ? policy.categories[agent.category] : policy.unknown)
     ?? { action: "allow" };
   if (rule.action === "deny") {
-    return { action: "deny" as const, reason: "Your policy does not allow this agent." };
+    return { action: "deny" as const, reason: "Your policy blocks this bot." };
   }
 
   if (rule.methods && !rule.methods.includes(request.method)) {
-    return { action: "deny" as const, reason: "This agent is not allowed to use this request method." };
+    return { action: "deny" as const, reason: "This bot cannot use this request method." };
   }
 
   const allowed = {
     ...rule,
     rate: rule.rate ?? (rule.action === "limit" ? "60/min" : undefined),
-    reason: "This request follows your agent policy.",
+    reason: "Your policy allows this request.",
   };
   const minimum = rule.minTrust ?? (agent.id ? "network" : "unknown");
   if (TRUST_LEVELS.indexOf(agent.trustLevel) < TRUST_LEVELS.indexOf(minimum)) {
@@ -115,8 +117,8 @@ export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo
     const rate = `${Math.min(20, maximum)}/${unit === "sec" ? "min" : unit}`;
     return {
       action, rate,
-      reason: action === "deny" ? "This agent has not provided the proof your policy requires."
-        : "This agent has not provided the proof your policy requires, so its access is reduced.",
+      reason: action === "deny" ? "This bot has not provided the required proof."
+        : "This bot is unverified, so its access is limited.",
     };
   }
 
@@ -132,10 +134,10 @@ export function parseRate(rate: string) {
   return { requests: Number(match[1]), seconds: SECONDS[match[2] as keyof typeof SECONDS] };
 }
 
-function validateRule(value: unknown, name: string) {
+function validateRule(value: unknown, name: string): asserts value is Rule {
   const rule = object(value, name);
   fields(rule, RULE_FIELDS, name);
-  if (!["allow", "limit", "deny"].includes(rule.action)) {
+  if (rule.action !== "allow" && rule.action !== "limit" && rule.action !== "deny") {
     throw new Error(`${name}.action must be "allow", "limit" or "deny"`);
   }
 
@@ -143,13 +145,20 @@ function validateRule(value: unknown, name: string) {
     if (typeof rule.rate !== "string") throw new Error(`${name}.rate must be a string`);
     parseRate(rule.rate);
   }
-  if (rule.minTrust !== undefined && !TRUST_LEVELS.includes(rule.minTrust)) {
+  if (rule.minTrust !== undefined && !TRUST_LEVELS.some((level) => level === rule.minTrust)) {
     throw new Error(`${name}.minTrust must be ${TRUST_LEVELS.join(", ")}`);
   }
 
   if (rule.methods !== undefined && (!Array.isArray(rule.methods) || !rule.methods.length
     || rule.methods.some((method: unknown) => typeof method !== "string" || !/^[A-Z]+$/.test(method)))) {
     throw new Error(`${name}.methods must contain uppercase HTTP methods`);
+  }
+}
+
+function validatePaths(value: unknown, name: string): asserts value is string[] {
+  if (!Array.isArray(value) || value.some((path) => typeof path !== "string"
+    || !path.startsWith("/") || /[?#\\]/.test(path))) {
+    throw new Error(`${name} must contain absolute path patterns without queries or fragments`);
   }
 }
 
@@ -163,14 +172,14 @@ function object(
   value: unknown,
   name: string,
   fallback?: Record<string, unknown>,
-): Record<string, any> {
+): Record<string, unknown> {
   if (value === undefined && fallback !== undefined) return fallback;
 
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${name} must be an object`);
   }
 
-  return value as Record<string, any>;
+  return value as Record<string, unknown>;
 }
 
 function fields(value: Record<string, unknown>, allowed: string[], name: string) {
