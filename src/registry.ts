@@ -74,6 +74,13 @@ export function parseRegistry(value: unknown): RegistryAgent[] {
 
 export const registry = parseRegistry(agents);
 
+export function capability(agent: RegistryAgent) {
+  if (agent.verify.signatureAgent) return "signed";
+  if (agent.verify.ipRanges || agent.verify.rdns) return "network";
+  if (agent.ua) return "claim only";
+  return agent.robotsToken ? "robots only" : "no passive signal";
+}
+
 function httpsUrl(address: string) {
   const url = new URL(address);
   if (url.protocol !== "https:" || url.username || url.password || url.hash) {

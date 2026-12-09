@@ -32,7 +32,7 @@ afterEach(() => vi.useRealTimers());
 describe("Web Bot Auth", () => {
   it.each(VECTORS)("verifies the draft's Ed25519 vector: $component", async (vector) => {
     vi.useFakeTimers().setSystemTime(new Date("2025-01-01T00:10:00Z"));
-    const read = vi.fn(async () => Response.json({ keys: [KEY] }));
+    const read = vi.fn<typeof fetch>(async () => Response.json({ keys: [KEY] }));
     const identify = createIdentifier([AGENT], read);
     expect(await identify(vectorRequest(vector))).toMatchObject({ trustLevel: "signed" });
     expect(read.mock.calls[0]?.[0]).toBe(`${ORIGIN}/.well-known/http-message-signatures-directory`);

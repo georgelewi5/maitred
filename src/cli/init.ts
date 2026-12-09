@@ -2,7 +2,7 @@ import { join } from "node:path";
 import * as prompts from "@clack/prompts";
 import { createBouncer } from "../bouncer.js";
 import { parsePolicy, parseRate, type Rule } from "../policy.js";
-import { CATEGORIES, type Category, type RegistryAgent } from "../registry.js";
+import { CATEGORIES, capability, type Category } from "../registry.js";
 import { loadRegistry, readJson, savePolicy, saveRegistry } from "./commands.js";
 
 const QUESTIONS: Record<Category, string> = {
@@ -75,7 +75,8 @@ export async function initialise(directory = process.cwd()) {
         options: [{ value: "allow" as const, label: "Allow" },
           { value: "deny" as const, label: "Deny" }, { value: "limit" as const, label: "Limit" }],
       }));
-      const rule: Rule = { action };
+      const agent = registry.find((agent) => agent.id === id)!;
+      const rule: Rule = { ...policy.categories[agent.category], action };
       if (action === "limit") {
         rule.rate = await answer(prompts.text({
           message: 'What rate should apply? For example, "20/min".',
@@ -122,13 +123,6 @@ export function adapterSnippet(framework: string) {
     default:
       return [...imports, "", setup, "const decision = await bouncer.check(request);"].join("\n");
   }
-}
-
-export function capability(agent: RegistryAgent) {
-  if (agent.verify.signatureAgent) return "signed";
-  if (agent.verify.ipRanges || agent.verify.rdns) return "network";
-  if (agent.ua) return "claim only";
-  return agent.robotsToken ? "robots only" : "no passive signal";
 }
 
 async function answer<Value>(prompt: Promise<Value>): Promise<Exclude<Value, symbol>> {

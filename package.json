@@ -25,7 +25,7 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc -p tsconfig.tests.json",
     "prepack": "npm run build"
   },
   "dependencies": {
