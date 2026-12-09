@@ -39,6 +39,17 @@ describe("policy", () => {
     expect(resolvePolicy(policy, request("/"), { ...AGENT, trustLevel: "claimed" }).action).toBe("deny");
   });
 
+  it("never increases the request count or shortens the window when proof is missing", () => {
+    const claimed = { ...AGENT, trustLevel: "claimed" as const };
+    const policy = parsePolicy({ agents: { [AGENT.id!]: { action: "allow", rate: "1/sec" } } });
+    expect(resolvePolicy(policy, request("/"), claimed)).toMatchObject({ rate: "1/min" });
+    policy.agents[AGENT.id!].rate = "300/hour";
+    expect(resolvePolicy(policy, request("/"), claimed)).toMatchObject({ rate: "20/hour" });
+    policy.claimedButUnverified = "allow";
+    policy.agents[AGENT.id!] = { action: "limit" };
+    expect(resolvePolicy(policy, request("/"), claimed)).toMatchObject({ rate: "60/min" });
+  });
+
   it("allows unknown visitors and their checkout actions by default", () => {
     const unknown: AgentInfo = {
       id: null, name: "Unknown visitor", category: null, trustLevel: "unknown",

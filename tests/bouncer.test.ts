@@ -44,6 +44,17 @@ describe("bouncer", () => {
     });
   });
 
+  it("halves a one-request allowance by doubling its window", async () => {
+    vi.useFakeTimers().setSystemTime(new Date("2026-01-01T00:00:00Z"));
+    const bouncer = createBouncer({
+      categories: { search: { action: "allow", rate: "1/min" } },
+      reputation: { throttleBelow: 65, denyBelow: 15, halfLifeHours: 24 },
+    }, { fetch: RANGES });
+    expect(await bouncer.respond(request("OAI-SearchBot"), "192.0.2.1")).toBeUndefined();
+    const response = await bouncer.respond(request("OAI-SearchBot"), "192.0.2.1");
+    expect(response?.headers.get("retry-after")).toBe("120");
+  });
+
   it("denies reported abuse and lets reputation recover with time", async () => {
     vi.useFakeTimers().setSystemTime(new Date("2026-01-01T00:00:00Z"));
     const bouncer = createBouncer(POLICY, { fetch: RANGES });

@@ -69,7 +69,7 @@ export class PublishedFiles {
     if (json === undefined) throw new Error(`no published JSON found at "${address}"`);
     const body: unknown = JSON.parse(json);
     const control = response.headers.get("cache-control") ?? "";
-    const age = Number(response.headers.get("age") ?? 0);
+    const age = Math.max(0, Number(response.headers.get("age") ?? 0));
     const maxAge = Number(/(?:^|,)\s*max-age=(\d+)/i.exec(control)?.[1] ?? 3600);
     const seconds = /no-store|no-cache/i.test(control) ? 0 : Math.min(maxAge, MAX_AGE_SECONDS);
     this.files.set(address, { body, expires: Date.now() + Math.max(0, seconds - age) * 1000 });

@@ -29,6 +29,7 @@ describe("CIDR matching", () => {
 
   it("rejects invalid addresses and malformed range files", () => {
     expect(() => inCidr("256.1.1.1", "192.0.2.0/24")).toThrow("invalid IP");
+    expect(() => inCidr("2001:db8::1]/path", "2001:db8::/32")).toThrow("invalid IP");
     expect(() => inCidr("192.0.2.1", "192.0.2.0/33")).toThrow("invalid CIDR");
     expect(() => ipRanges({ prefixes: [{ ipv4Prefix: "not an address" }] })).toThrow();
     expect(() => ipRanges({ ranges: ["192.0.2.0/24"] })).toThrow("prefixes");
@@ -69,6 +70,16 @@ describe("agent identification", () => {
     expect((await identify(botRequest("Google-Extended"))).trustLevel).toBe("unknown");
     expect((await identify(botRequest("Applebot-Extended"))).trustLevel).toBe("unknown");
     expect((await identify(botRequest("Mozilla/5.0 Chrome/130"))).trustLevel).toBe("unknown");
+  });
+
+  it("reads Amazon's HTML-wrapped range JSON without treating markup as a range", async () => {
+    const amazon = registry.find((agent) => agent.id === "amazon-amazonbot")!;
+    const identify = createIdentifier([amazon], async () => new Response(
+      '<html><pre>{"prefixes":[{"ipv4Prefix":"192.0.2.1"}]}</pre></html>',
+      { headers: { "content-type": "text/html" } },
+    ));
+    expect((await identify(botRequest("Amazonbot"), "192.0.2.1")).trustLevel).toBe("network");
+    expect((await identify(botRequest("Amazonbot"), "192.0.2.2")).trustLevel).toBe("claimed");
   });
 });
 

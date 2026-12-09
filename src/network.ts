@@ -72,6 +72,10 @@ export function ipRanges(value: unknown): string[] {
 
 function ipNumber(address: string) {
   if (address.includes(":")) {
+    if (!/^[a-f0-9:.]+$/i.test(address)) {
+      throw new Error(`invalid IP address "${address}"`);
+    }
+
     let canonical: string;
     try {
       canonical = new URL(`http://[${address}]/`).hostname.slice(1, -1);

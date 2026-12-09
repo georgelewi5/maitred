@@ -40,6 +40,7 @@ export async function verifyWebBotAuth(
         if (created > now + 30 || expires <= now) continue;
         if (expires <= created || new Set(covered).size !== covered.length) continue;
         if (nonce !== undefined && typeof nonce !== "string") continue;
+        if (covered.some((component) => /^"signature(?:-input)?"/.test(component))) continue;
         if (!covered.includes('"@authority"') && !covered.includes('"@target-uri"')) continue;
         if (!covered.includes(agentComponent) && !covered.includes('"signature-agent"')) continue;
 
@@ -83,6 +84,8 @@ export async function verifyWebBotAuth(
 
 export function claimedSigner(request: Request, registry: RegistryAgent[], label?: string) {
   const header = request.headers.get("signature-agent") ?? "";
+  if (header.length > 8192) return undefined;
+
   try {
     const claims = header.startsWith('"')
       ? new Map([[label ?? "sig", header]])

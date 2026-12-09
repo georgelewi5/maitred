@@ -56,6 +56,7 @@ export function createBouncer(
       for (const [key, window] of windows) if (window.resetAt <= now) windows.delete(key);
       const allowance = parseRate(rate);
       const maximum = Math.max(1, Math.floor(allowance.requests / (throttled ? 2 : 1)));
+      const seconds = allowance.seconds * (throttled && allowance.requests === 1 ? 2 : 1);
       let window = windows.get(identity);
       if (!window) {
         if (windows.size >= MAX_WINDOWS) {
@@ -65,7 +66,7 @@ export function createBouncer(
           };
         }
 
-        window = { count: 0, resetAt: now + allowance.seconds * 1000, limited: false };
+        window = { count: 0, resetAt: now + seconds * 1000, limited: false };
         windows.set(identity, window);
       }
       if (window.count >= maximum) {
@@ -98,7 +99,11 @@ export function createBouncer(
   }
 
   function robotsTxt() {
-    const groups = ["# Managed by maitred."];
+    const groups = [
+      "# Managed by maitred.", "", "User-agent: *",
+      policy.unknown.action === "deny" ? "Disallow: /" : "Allow: /",
+      ...policy.paths.block.map((path) => `Disallow: ${path}`),
+    ];
     for (const agent of registry) {
       if (!agent.robotsToken) continue;
       const rule = resolvePolicy(policy, new Request("https://maitred.invalid/"), {

@@ -64,6 +64,29 @@ describe("Web Bot Auth", () => {
     expect(read).not.toHaveBeenCalled();
   });
 
+  it("accepts a replay only once when requests arrive together", async () => {
+    vi.useFakeTimers().setSystemTime(new Date("2025-01-01T00:10:00Z"));
+    const read = vi.fn<typeof fetch>(async () => Response.json({ keys: [KEY] }));
+    const identify = createIdentifier([AGENT], read);
+    const decisions = await Promise.all([
+      identify(vectorRequest(VECTORS[0])), identify(vectorRequest(VECTORS[0])),
+    ]);
+    expect(decisions.map((agent) => agent.trustLevel).sort()).toEqual(["claimed", "signed"]);
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops accepting a removed key when the cached directory expires", async () => {
+    vi.useFakeTimers().setSystemTime(new Date("2025-01-01T00:10:00Z"));
+    let removed = false;
+    const identify = createIdentifier([AGENT], async () => Response.json(
+      { keys: removed ? [] : [KEY] }, { headers: { "cache-control": "max-age=1" } },
+    ));
+    expect((await identify(vectorRequest(VECTORS[0]))).trustLevel).toBe("signed");
+    removed = true;
+    vi.advanceTimersByTime(1001);
+    expect((await identify(vectorRequest(VECTORS[1]))).trustLevel).toBe("claimed");
+  });
+
   it("rejects duplicate parameters, tampering and unsigned agent claims", async () => {
     vi.useFakeTimers().setSystemTime(new Date("2025-01-01T00:10:00Z"));
     const identify = createIdentifier([AGENT], async () => Response.json({ keys: [KEY] }));

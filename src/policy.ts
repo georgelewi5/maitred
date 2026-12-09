@@ -100,13 +100,19 @@ export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo
     return { action: "deny" as const, reason: "This agent is not allowed to use this request method." };
   }
 
+  const allowed = {
+    ...rule,
+    rate: rule.rate ?? (rule.action === "limit" ? "60/min" : undefined),
+    reason: "This request follows your agent policy.",
+  };
   const minimum = rule.minTrust ?? (agent.id ? "network" : "unknown");
   if (TRUST_LEVELS.indexOf(agent.trustLevel) < TRUST_LEVELS.indexOf(minimum)) {
     const action = policy.claimedButUnverified;
-    if (action === "allow") return { ...rule, reason: "Your policy allows this unverified claim." };
+    if (action === "allow") return { ...allowed, reason: "Your policy allows this unverified claim." };
 
-    const rate = rule.rate && parseRate(rule.rate).requests / parseRate(rule.rate).seconds < 20 / 60
-      ? rule.rate : "20/min";
+    const maximum = rule.rate ? parseRate(rule.rate).requests : 20;
+    const unit = rule.rate?.split("/")[1] ?? "min";
+    const rate = `${Math.min(20, maximum)}/${unit === "sec" ? "min" : unit}`;
     return {
       action, rate,
       reason: action === "deny" ? "This agent has not provided the proof your policy requires."
@@ -114,11 +120,7 @@ export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo
     };
   }
 
-  return {
-    ...rule,
-    rate: rule.rate ?? (rule.action === "limit" ? "60/min" : undefined),
-    reason: "This request follows your agent policy.",
-  };
+  return allowed;
 }
 
 export function parseRate(rate: string) {

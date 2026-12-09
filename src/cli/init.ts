@@ -16,6 +16,10 @@ const RATES: Partial<Record<Category, string>> = {
   search: "300/min", "user-fetch": "120/min", crawler: "60/min",
 };
 const FRAMEWORKS = ["next", "hono", "express", "wrangler"] as const;
+const FRAMEWORK_NAMES: Record<string, string> = {
+  next: "Next.js", hono: "Hono", express: "Express", wrangler: "Cloudflare Workers",
+  none: "a Web Request directly",
+};
 
 export async function initialise(directory = process.cwd()) {
   prompts.intro("Choose which agents get a table.");
@@ -132,6 +136,5 @@ async function answer<Value>(prompt: Promise<Value>): Promise<Exclude<Value, sym
 }
 
 function frameworkName(framework: string) {
-  return ({ next: "Next.js", hono: "Hono", express: "Express", wrangler: "Cloudflare Workers" })
-    [framework as "next"] ?? framework;
+  return FRAMEWORK_NAMES[framework] ?? framework;
 }
