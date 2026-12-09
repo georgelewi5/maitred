@@ -53,8 +53,7 @@ Keep private keys outside the repository.
 It cannot prove every route is protected.
 
 `update` replaces `agent-registry.json` and prints vendor IP range changes.
-Rebuild or restart afterwards. While the repo is private, supply `GITHUB_TOKEN` or `GH_TOKEN`
-with read access. It is sent only to the registry URL.
+Rebuild or restart afterwards.
 Range snapshots in `.maitred` serve CLI diffs; serving instances fetch their own lists.
 Failed range refreshes retain old snapshots and exit with an error.
 

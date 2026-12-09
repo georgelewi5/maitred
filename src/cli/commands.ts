@@ -126,12 +126,7 @@ function list(agents: RegistryAgent[], policy: Policy, options: CommandOptions) 
 }
 
 async function update(directory: string, previous: RegistryAgent[]) {
-  const token = process.env.GITHUB_TOKEN ?? process.env.GH_TOKEN;
-  const files = new PublishedFiles((address, options) => fetch(address, {
-    ...options,
-    headers: String(address) === REGISTRY_URL && token
-      ? { ...options?.headers, authorization: `Bearer ${token}` } : options?.headers,
-  }));
+  const files = new PublishedFiles();
   const next = parseRegistry(await files.get(REGISTRY_URL));
   const previousById = new Map(previous.map((agent) => [agent.id, agent]));
   const nextById = new Map(next.map((agent) => [agent.id, agent]));
