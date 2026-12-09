@@ -75,12 +75,18 @@ export function resolvePolicy(policy: Policy, request: Request, agent: AgentInfo
   }
 
   if (policy.paths.block.some((pattern) => matchesPath(pathname, pattern))) {
-    return { action: "deny" as const, reason: "This path is blocked by your agent policy." };
+    return {
+      action: "deny" as const, violation: "blocked" as const,
+      reason: "This path is blocked by your agent policy.",
+    };
   }
 
   if (agent.id && !READ_METHODS.includes(request.method)
     && policy.paths.agentsOnlyRead.some((pattern) => matchesPath(pathname, pattern))) {
-    return { action: "deny" as const, reason: "Agents can only read this path." };
+    return {
+      action: "deny" as const, violation: "blocked" as const,
+      reason: "Agents can only read this path.",
+    };
   }
 
   const override = agent.id && Object.hasOwn(policy.agents, agent.id) ? policy.agents[agent.id] : null;
