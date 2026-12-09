@@ -65,3 +65,5 @@ See the reference for verification limits.
 
 The registry has 30 entries, each with a vendor source. To add one, read
 [CONTRIBUTING.md](https://github.com/georgelewi5/maitred/blob/main/CONTRIBUTING.md).
+
+[MIT licence](LICENCE).

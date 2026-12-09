@@ -2,6 +2,7 @@
   "name": "maitred",
   "version": "0.1.0",
   "description": "The maître d' decides who gets a table.",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22.12"
