@@ -1,6 +1,6 @@
 # maitred
 
-The maître d' decides who gets a table.
+The maître d' decides which agent gets a table.
 
 A small TypeScript library for choosing which bots can visit your site.
 Block training crawlers, welcome search bots, limit the rest.
