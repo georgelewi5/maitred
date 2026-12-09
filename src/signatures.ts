@@ -40,9 +40,10 @@ export async function verifyWebBotAuth(
         if (created > now + 30 || expires <= now) continue;
         if (expires <= created || new Set(covered).size !== covered.length) continue;
         if (nonce !== undefined && typeof nonce !== "string") continue;
+        // Nested signatures need component-union checks, so leave those signatures unverified.
         if (covered.some((component) => /^"signature(?:-input)?"/.test(component))) continue;
-        if (!covered.includes('"@authority"') && !covered.includes('"@target-uri"')) continue;
-        if (!covered.includes(agentComponent) && !covered.includes('"signature-agent"')) continue;
+        if (!covered.includes(`"@authority"`) && !covered.includes(`"@target-uri"`)) continue;
+        if (!covered.includes(agentComponent) && !covered.includes(`"signature-agent"`)) continue;
 
         const jwks = await files.get(claim.directory) as { keys?: JsonWebKey[] };
         if (!Array.isArray(jwks.keys)) continue;
@@ -87,7 +88,7 @@ export function claimedSigner(request: Request, registry: RegistryAgent[], label
   if (header.length > 8192) return undefined;
 
   try {
-    const claims = header.startsWith('"')
+    const claims = header.startsWith(`"`)
       ? new Map([[label ?? "sig", header]])
       : dictionary(header);
     for (const [name, value] of claims) {
@@ -96,11 +97,11 @@ export function claimedSigner(request: Request, registry: RegistryAgent[], label
       if (typeof address !== "string") continue;
 
       const url = new URL(address);
-      if (url.protocol !== "https:" || url.username || url.password || url.hash || url.search) continue;
+      if (url.protocol !== "https:" || url.username || url.password || url.hash) continue;
       for (const agent of registry) {
         if (!agent.verify.signatureAgent) continue;
         const registered = new URL(agent.verify.signatureAgent);
-        const directory = registered.pathname === "/"
+        const directory = registered.pathname === "/" && !registered.search
           ? new URL(DIRECTORY_PATH, registered).href
           : registered.href;
         if (url.href === registered.href || url.href === directory) return { agent, directory };
@@ -153,7 +154,7 @@ function dictionary(header: string) {
       position++;
       continue;
     }
-    if (header[position] === '"') quoted = !quoted;
+    if (header[position] === `"`) quoted = !quoted;
     if ((header[position] !== "," || quoted) && position !== header.length) continue;
 
     const field = header.slice(start, position).trim();
@@ -173,9 +174,14 @@ function parseParameters(encoded: string) {
     PARAMETER.lastIndex = offset;
     const match = PARAMETER.exec(encoded);
     if (!match || parameters.has(match[1])) throw new Error("invalid signature parameters");
-    const value = match[2];
-    parameters.set(match[1], value === undefined ? true
-      : value[0] === '"' ? JSON.parse(value) : value[0] === "?" ? value === "?1" : Number(value));
+    const encodedValue = match[2];
+    let value: string | number | boolean = true;
+    if (encodedValue !== undefined) {
+      if (encodedValue[0] === `"`) value = JSON.parse(encodedValue);
+      else if (encodedValue[0] === "?") value = encodedValue === "?1";
+      else value = Number(encodedValue);
+    }
+    parameters.set(match[1], value);
     offset = PARAMETER.lastIndex;
   }
   return parameters;

@@ -38,7 +38,7 @@ describe("bouncer", () => {
     for (let attempt = 0; attempt < 8; attempt++) await bouncer.check(request("OAI-SearchBot"));
     expect((await bouncer.check(request("OAI-SearchBot"), "192.0.2.1")).action).toBe("allow");
     const claimed = request();
-    claimed.headers.set("signature-agent", '"https://chatgpt.com"');
+    claimed.headers.set("signature-agent", `"https://chatgpt.com"`);
     expect(await bouncer.check(claimed)).toMatchObject({
       action: "limit", agent: { id: "openai-chatgpt-agent", trustLevel: "claimed" },
     });

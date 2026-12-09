@@ -75,7 +75,7 @@ describe("agent identification", () => {
   it("reads Amazon's HTML-wrapped range JSON without treating markup as a range", async () => {
     const amazon = registry.find((agent) => agent.id === "amazon-amazonbot")!;
     const identify = createIdentifier([amazon], async () => new Response(
-      '<html><pre>{"prefixes":[{"ipv4Prefix":"192.0.2.1"}]}</pre></html>',
+      `<html><pre><code class="container">{"prefixes":[{"ipv4Prefix":"192.0.2.1"}]}</code></pre></html>`,
       { headers: { "content-type": "text/html" } },
     ));
     expect((await identify(botRequest("Amazonbot"), "192.0.2.1")).trustLevel).toBe("network");

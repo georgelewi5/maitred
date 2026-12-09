@@ -48,7 +48,8 @@ export async function initialise(directory = process.cwd()) {
       message: `${QUESTIONS[category]} Examples: ${examples || "ChatGPT agent, Browserbase"}. Allow them?`,
       initialValue: category !== "training",
     }));
-    const rule: Rule = { action: allow ? category === "crawler" ? "limit" : "allow" : "deny" };
+    const rule: Rule = { action: allow ? "allow" : "deny" };
+    if (allow && category === "crawler") rule.action = "limit";
     if (allow && RATES[category]) rule.rate = RATES[category];
     if (allow && category === "browser-agent") {
       const signed = await answer(prompts.confirm({
@@ -83,7 +84,7 @@ export async function initialise(directory = process.cwd()) {
       const rule: Rule = { ...policy.categories[agent.category], action };
       if (action === "limit") {
         rule.rate = await answer(prompts.text({
-          message: 'What rate should apply? For example, "20/min".',
+          message: `What rate should apply? For example, "20/min".`,
           defaultValue: "20/min", placeholder: "20/min",
           validate(value = "") {
             try { parseRate(value); } catch (error) { return (error as Error).message; }
@@ -105,24 +106,24 @@ export async function initialise(directory = process.cwd()) {
 
 export function adapterSnippet(framework: string) {
   const imports = [
-    'import { createBouncer } from "maitred";',
-    'import { parseRegistry } from "maitred/registry";',
-    'import policy from "./agents.json" with { type: "json" };',
-    'import registry from "./agent-registry.json" with { type: "json" };',
+    `import { createBouncer } from "maitred";`,
+    `import { parseRegistry } from "maitred/registry";`,
+    `import policy from "./agents.json" with { type: "json" };`,
+    `import registry from "./agent-registry.json" with { type: "json" };`,
   ];
   const setup = "const bouncer = createBouncer(policy, { registry: parseRegistry(registry) });";
   switch (framework) {
     case "next":
-      return [...imports, 'import { next } from "maitred/adapters/next";', "",
+      return [...imports, `import { next } from "maitred/adapters/next";`, "",
         setup, "export const proxy = next(bouncer);"].join("\n");
     case "hono":
-      return [...imports, 'import { hono } from "maitred/adapters/hono";', "",
-        setup, 'app.use("*", hono(bouncer));'].join("\n");
+      return [...imports, `import { hono } from "maitred/adapters/hono";`, "",
+        setup, `app.use("*", hono(bouncer));`].join("\n");
     case "express":
-      return [...imports, 'import { express } from "maitred/adapters/express";', "",
+      return [...imports, `import { express } from "maitred/adapters/express";`, "",
         setup, "app.use(express(bouncer));"].join("\n");
     case "wrangler":
-      return [...imports, 'import { workers } from "maitred/adapters/workers";', "",
+      return [...imports, `import { workers } from "maitred/adapters/workers";`, "",
         setup, "export default { fetch: workers(bouncer, fetchPage) };"].join("\n");
     default:
       return [...imports, "", setup, "const decision = await bouncer.check(request);"].join("\n");

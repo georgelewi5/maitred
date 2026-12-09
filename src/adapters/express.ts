@@ -13,8 +13,15 @@ type ExpressResponse = {
   send: (body: string) => unknown;
 };
 
-export function express(bouncer: Bouncer, clientIp?: (request: ExpressRequest) => string | undefined) {
-  return async (incoming: ExpressRequest, outgoing: ExpressResponse, next: (error?: unknown) => void) => {
+export function express(
+  bouncer: Bouncer,
+  clientIp?: (request: ExpressRequest) => string | undefined,
+) {
+  return async (
+    incoming: ExpressRequest,
+    outgoing: ExpressResponse,
+    next: (error?: unknown) => void,
+  ) => {
     try {
       const host = incoming.headers.host;
       if (typeof host !== "string" || !incoming.originalUrl.startsWith("/")) {
@@ -28,7 +35,8 @@ export function express(bouncer: Bouncer, clientIp?: (request: ExpressRequest) =
       const request = new Request(`${incoming.protocol}://${host}${incoming.originalUrl}`, {
         method: incoming.method, headers,
       });
-      const response = await bouncer.respond(request, clientIp?.(incoming) ?? incoming.socket.remoteAddress);
+      const address = clientIp?.(incoming) ?? incoming.socket.remoteAddress;
+      const response = await bouncer.respond(request, address);
       if (!response) return next();
 
       response.headers.forEach((value, name) => outgoing.setHeader(name, value));

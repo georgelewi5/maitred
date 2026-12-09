@@ -17,7 +17,7 @@ export type CommandOptions = {
 
 export async function runCommand(
   command: string,
-  arguments_: string[],
+  commandArguments: string[],
   options: CommandOptions = {},
   directory = process.cwd(),
 ) {
@@ -30,14 +30,14 @@ export async function runCommand(
   }
   switch (command) {
     case "list":
-      requireCount(arguments_, 0, "list");
+      requireCount(commandArguments, 0, "list");
       return list(agents, policy, options);
     case "allow":
     case "deny":
     case "limit": {
-      requireCount(arguments_, command === "limit" ? 2 : 1,
+      requireCount(commandArguments, command === "limit" ? 2 : 1,
         command === "limit" ? "limit <agent> <rate>" : `${command} <agent-or-category>`);
-      const [target, rate] = arguments_;
+      const [target, rate] = commandArguments;
       const category = CATEGORIES.find((category) => category === target);
       const agent = agents.find((agent) => agent.id === target);
       if (!category && !agent) throw new Error(`unknown agent or category "${target}"`);
@@ -54,17 +54,17 @@ export async function runCommand(
       return;
     }
     case "update":
-      requireCount(arguments_, 0, "update");
+      requireCount(commandArguments, 0, "update");
       return update(directory, agents);
     case "check":
-      requireCount(arguments_, 1, "check <url> --as <agent-id>");
-      return simulate(arguments_[0], agents, policy, options, directory);
+      requireCount(commandArguments, 1, "check <url> --as <agent-id>");
+      return simulate(commandArguments[0], agents, policy, options, directory);
     case "doctor":
-      if (arguments_.length > 1) throw new Error("usage: doctor [site-url]");
+      if (commandArguments.length > 1) throw new Error("usage: doctor [site-url]");
       if (await readJson(join(directory, "agents.json")) === undefined) {
         throw new Error("agents.json is missing; run maitred init");
       }
-      return doctor(arguments_[0], agents, policy);
+      return doctor(commandArguments[0], agents, policy);
     default:
       throw new Error(`unknown command "${command}"`);
   }
@@ -72,7 +72,7 @@ export async function runCommand(
 
 export async function loadPolicy(directory: string) {
   const value = await readJson(join(directory, "agents.json"));
-  return parsePolicy(value ?? {});
+  return parsePolicy(value === undefined ? {} : value);
 }
 
 export async function loadRegistry(directory: string) {
@@ -118,7 +118,9 @@ function list(agents: RegistryAgent[], policy: Policy, options: CommandOptions) 
     rows.push([agent.operator, agent.id, agent.category, proof, decision.action]);
   }
   const widths = rows[0].map((_, column) => Math.max(...rows.map((row) => row[column].length)));
-  for (const row of rows) console.log(row.map((cell, column) => cell.padEnd(widths[column])).join("  ").trimEnd());
+  for (const row of rows) {
+    console.log(row.map((cell, column) => cell.padEnd(widths[column])).join("  ").trimEnd());
+  }
 }
 
 async function update(directory: string, previous: RegistryAgent[]) {
@@ -188,16 +190,16 @@ async function simulate(
 
     const publicKey = { kty: key.kty, crv: key.crv, x: key.x };
     simulated.verify = { signatureAgent: "https://maitred.invalid", ipRanges: null, rdns: null };
-    request.headers.set("signature-agent", 'sim="https://maitred.invalid"');
+    request.headers.set("signature-agent", `sim="https://maitred.invalid"`);
     const now = Math.floor(Date.now() / 1000);
     const parameters = [
-      '("@method" "@target-uri" "signature-agent";key="sim")',
+      `("@method" "@target-uri" "signature-agent";key="sim")`,
       `;created=${now};expires=${now + 60};keyid="${await thumbprint(key)}"`,
       `;nonce="${crypto.randomUUID()}";alg="ed25519";tag="web-bot-auth"`,
     ].join("");
     const base = [
-      '"@method": GET', `"@target-uri": ${url.href}`,
-      '"signature-agent";key="sim": "https://maitred.invalid"',
+      `"@method": GET`, `"@target-uri": ${url.href}`,
+      `"signature-agent";key="sim": "https://maitred.invalid"`,
       `"@signature-params": ${parameters}`,
     ].join("\n");
     const signingKey = await crypto.subtle.importKey("jwk", key, "Ed25519", false, ["sign"]);
@@ -207,7 +209,10 @@ async function simulate(
     request.headers.set("signature-input", `sim=${parameters}`);
     request.headers.set("signature", `sim=:${btoa(String.fromCharCode(...signature))}:`);
     read = async () => Response.json({ keys: [publicKey] });
-    console.log("This local signature proves possession of your test key, not the vendor's identity.");
+    console.log([
+      "This local signature proves possession of your test key.",
+      "It does not authenticate the vendor.",
+    ].join(" "));
   }
   const bouncer = createBouncer(policy, { registry: [simulated], fetch: read });
   const decision = await bouncer.check(request);
@@ -256,6 +261,6 @@ function httpUrl(address: string) {
   return url;
 }
 
-function requireCount(arguments_: string[], count: number, usage: string) {
-  if (arguments_.length !== count) throw new Error(`usage: ${usage}`);
+function requireCount(commandArguments: string[], count: number, usage: string) {
+  if (commandArguments.length !== count) throw new Error(`usage: ${usage}`);
 }

@@ -62,9 +62,9 @@ export class PublishedFiles {
       offset += chunk.length;
     }
     const text = new TextDecoder().decode(bytes);
-    // Amazon embeds its published range JSON in an HTML pre block.
+    // Amazon embeds its published range JSON in an HTML pre/code block.
     const json = response.headers.get("content-type")?.includes("text/html")
-      ? /<pre\b[^>]*>([\s\S]*?)<\/pre>/i.exec(text)?.[1]
+      ? /<pre\b[^>]*>\s*(?:<code\b[^>]*>)?([\s\S]*?)(?:<\/code>)?\s*<\/pre>/i.exec(text)?.[1]
       : text;
     if (json === undefined) throw new Error(`no published JSON found at "${address}"`);
     const body: unknown = JSON.parse(json);

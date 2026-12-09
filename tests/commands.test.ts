@@ -19,6 +19,11 @@ afterEach(async () => {
 });
 
 describe("CLI commands", () => {
+  it("rejects a null policy rather than treating it as a missing file", async () => {
+    await writePolicy(null);
+    await expect(runCommand("list", [], {}, directory)).rejects.toThrow("policy must be an object");
+  });
+
   it("edits rules without discarding trust requirements and rejects unknown targets", async () => {
     await writePolicy({ categories: {
       "browser-agent": { action: "allow", minTrust: "signed", methods: ["GET", "POST"] },
@@ -61,7 +66,7 @@ describe("CLI commands", () => {
       as: "openai-chatgpt-agent", "signed-key": "key.json",
     }, directory);
     expect(decision).toMatchObject({ action: "allow", agent: { trustLevel: "signed" } });
-    expect(console.log).toHaveBeenCalledWith(expect.stringContaining("not the vendor's identity"));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining("does not authenticate the vendor"));
   });
 
   it("checks the served policy and warns when training is allowed but search is blocked", async () => {

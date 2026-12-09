@@ -13,14 +13,14 @@ const AGENT = {
 const VECTORS = [
   {
     agent: `sig2="${ORIGIN}"`,
-    component: '"signature-agent";key="sig2"',
+    component: `"signature-agent";key="sig2"`,
     expires: 4889289600,
     nonce: "n9p433xm+NJ3ph3upfBIGmsuwHw387YV7Q/F+6BSpGCVjYCqQw6rznNA8PVVLySrAWsv0hQtFioQb6E1YsauiA==",
     signature: "CGokAoY/FrPpyuzTe1Fb2kLTAH9Idw6qSFd1+D77r1firsMRCxeuLu5e6O+ek3zQgDMAzjiXtLVfqE00xnABCQ==",
   },
   {
     agent: `"${ORIGIN}"`,
-    component: '"signature-agent"',
+    component: `"signature-agent"`,
     expires: 1735693200,
     nonce: "e8N7S2MFd/qrd6T2R3tdfAuuANngKI7LFtKYI/vowzk4lAZYadIX6wW25MwG7DCT9RUKAJ0qVkU0mEeLElW1qg==",
     signature: "jdq0SqOwHdyHr9+r5jw3iYZH6aNGKijYp/EstF4RQTQdi5N5YYKrD+mCT1HA1nZDsi6nJKuHxUi/5Syp3rLWBA==",
@@ -59,7 +59,7 @@ describe("Web Bot Auth", () => {
     const read = vi.fn();
     const identify = createIdentifier([AGENT], read);
     const request = vectorRequest(VECTORS[0]);
-    request.headers.set("signature-agent", 'sig2="https://127.0.0.1/private"');
+    request.headers.set("signature-agent", `sig2="https://127.0.0.1/private"`);
     expect((await identify(request)).trustLevel).toBe("unknown");
     expect(read).not.toHaveBeenCalled();
   });
@@ -91,7 +91,7 @@ describe("Web Bot Auth", () => {
     vi.useFakeTimers().setSystemTime(new Date("2025-01-01T00:10:00Z"));
     const identify = createIdentifier([AGENT], async () => Response.json({ keys: [KEY] }));
     const duplicate = vectorRequest(VECTORS[0]);
-    duplicate.headers.append("signature-input", ';created=1735689600');
+    duplicate.headers.append("signature-input", ";created=1735689600");
     expect((await identify(duplicate)).trustLevel).toBe("claimed");
     const tampered = new Request("https://other.test/", { headers: vectorRequest(VECTORS[0]).headers });
     expect((await identify(tampered)).trustLevel).toBe("claimed");
@@ -103,8 +103,8 @@ describe("Web Bot Auth", () => {
 function vectorRequest(vector: (typeof VECTORS)[number]) {
   const parameters = [
     `("@authority" ${vector.component});created=1735689600`,
-    `keyid="${KEY_ID}"`, 'alg="ed25519"', `expires=${vector.expires}`,
-    `nonce="${vector.nonce}"`, 'tag="web-bot-auth"',
+    `keyid="${KEY_ID}"`, `alg="ed25519"`, `expires=${vector.expires}`,
+    `nonce="${vector.nonce}"`, `tag="web-bot-auth"`,
   ].join(";");
   return new Request("https://example.com/", {
     headers: {

@@ -38,7 +38,7 @@ describe("interactive setup", () => {
   });
 
   it("keeps existing policy intact when replacement is declined", async () => {
-    const original = '{"unknown":{"action":"deny"}}\n';
+    const original = `{"unknown":{"action":"deny"}}\n`;
     await writeFile(join(directory, "agents.json"), original);
     vi.mocked(prompts.confirm).mockResolvedValueOnce(false);
     await expect(initialise(directory)).rejects.toThrow("cancelled");

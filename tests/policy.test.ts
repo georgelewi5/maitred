@@ -66,9 +66,12 @@ describe("policy", () => {
     expect(() => parsePolicy({ categories: { serach: { action: "allow" } } })).toThrow("category");
     expect(() => parsePolicy({ unknown: { action: "alow" } })).toThrow("action");
     expect(() => parsePolicy({ agents: [], paths: {} })).toThrow("agents");
+    expect(() => parsePolicy({ categories: null })).toThrow("categories");
+    expect(() => parsePolicy({ unknown: null })).toThrow("unknown");
+    expect(() => parsePolicy({ paths: { block: null } })).toThrow("paths.block");
     expect(() => parsePolicy({ reputation: { halfLifeHours: 0 } })).toThrow("halfLifeHours");
     expect(() => parsePolicy({ unknown: { action: "allow", rat: "30/min" } })).toThrow("rat");
-    expect(() => parseRate("30/mins")).toThrow('invalid rate "30/mins"');
+    expect(() => parseRate("30/mins")).toThrow(`invalid rate "30/mins"`);
   });
 });
 

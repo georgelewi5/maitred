@@ -23,24 +23,24 @@ export function parsePolicy(value: unknown): Policy {
   fields(policy, [
     "categories", "agents", "unknown", "claimedButUnverified", "paths", "reputation",
   ], "policy");
-  const categories = object(policy.categories ?? {}, "categories");
-  const agents = object(policy.agents ?? {}, "agents");
+  const categories = object(policy.categories, "categories", {});
+  const agents = object(policy.agents, "agents", {});
   for (const [category, rule] of Object.entries(categories)) {
     if (!CATEGORIES.includes(category as Category)) throw new Error(`unknown category "${category}"`);
     validateRule(rule, `categories.${category}`);
   }
   for (const [id, rule] of Object.entries(agents)) validateRule(rule, `agents.${id}`);
-  const unknown = policy.unknown ?? { action: "allow" };
+  const unknown = policy.unknown === undefined ? { action: "allow" } : policy.unknown;
   validateRule(unknown, "unknown");
-  const unverified = policy.claimedButUnverified ?? "limit";
+  const unverified = policy.claimedButUnverified === undefined ? "limit" : policy.claimedButUnverified;
   if (!["allow", "limit", "deny"].includes(String(unverified))) {
-    throw new Error('claimedButUnverified must be "allow", "limit" or "deny"');
+    throw new Error(`claimedButUnverified must be "allow", "limit" or "deny"`);
   }
 
-  const paths = object(policy.paths ?? {}, "paths");
+  const paths = object(policy.paths, "paths", {});
   fields(paths, ["block", "agentsOnlyRead"], "paths");
   for (const name of ["block", "agentsOnlyRead"]) {
-    const patterns = paths[name] ?? [];
+    const patterns = paths[name] === undefined ? [] : paths[name];
     if (!Array.isArray(patterns) || patterns.some((path) => typeof path !== "string"
       || !path.startsWith("/") || /[?#\\]/.test(path))) {
       throw new Error(`paths.${name} must contain absolute path patterns without queries or fragments`);
@@ -48,7 +48,7 @@ export function parsePolicy(value: unknown): Policy {
   }
   const reputation = {
     throttleBelow: 40, denyBelow: 15, halfLifeHours: 24,
-    ...object(policy.reputation ?? {}, "reputation"),
+    ...object(policy.reputation, "reputation", {}),
   };
   fields(reputation, ["throttleBelow", "denyBelow", "halfLifeHours"], "reputation");
   if (Object.values(reputation).some((number) => typeof number !== "number" || !Number.isFinite(number))
@@ -159,7 +159,13 @@ function matchesPath(pathname: string, pattern: string) {
     || (pattern.endsWith("/*") && pathname === pattern.slice(0, -2));
 }
 
-function object(value: unknown, name: string): Record<string, any> {
+function object(
+  value: unknown,
+  name: string,
+  fallback?: Record<string, unknown>,
+): Record<string, any> {
+  if (value === undefined && fallback !== undefined) return fallback;
+
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     throw new Error(`${name} must be an object`);
   }
